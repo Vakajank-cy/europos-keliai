@@ -42,7 +42,6 @@ jobs:
           mkdir -p build/web build/android build/ios
           godot --headless --export-release Web build/web/index.html
           godot --headless --export-debug Android build/android/EuroposKeliai.apk
-          godot --headless --export-release iOS build/ios/EuroposKeliai.ipa || true
           ls -la build/web build/android build/ios
           test -s build/windows/EuroposKeliai.exe && test -s build/linux/EuroposKeliai.x86_64 && test -s build/mac/EuroposKeliai.zip
           test -s build/web/index.html && test -s build/android/EuroposKeliai.apk
@@ -55,8 +54,6 @@ jobs:
           cp build/mac/EuroposKeliai.zip EuroposKeliai-Mac.zip
           cd build/web && zip -qr ../../EuroposKeliai-Web.zip . && cd ../..
           cp build/android/EuroposKeliai.apk EuroposKeliai-Android.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: ios-project, path: build/ios }
       - name: Play in the browser (GitHub Pages)
         run: |
           cd build/web
@@ -93,22 +90,36 @@ jobs:
             EuroposKeliai-Android.apk
 
   ios:
+    # The iPhone project has to be exported by Godot on a Mac, then Xcode builds it (unsigned)
     needs: build
     runs-on: macos-latest
     steps:
-      - uses: actions/download-artifact@v4
-        with: { name: ios-project, path: ios }
+      - uses: actions/checkout@v4
+      - name: Install Godot and export templates
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_macos.universal.zip"
+          unzip -q godot.zip
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz"
+          T="$HOME/Library/Application Support/Godot/export_templates/${GODOT}.stable"
+          mkdir -p "$T" && unzip -q tpl.tpz -d tpl && mv tpl/templates/* "$T/"
+          rm -rf tpl tpl.tpz godot.zip
+          echo "G=$PWD/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Export the Xcode project
+        run: |
+          "$G" --headless --import || true
+          mkdir -p build/ios
+          "$G" --headless --export-release iOS build/ios/EuroposKeliai.ipa || true
+          ls -la build/ios
       - name: Build the iPhone app (unsigned)
         run: |
-          cd ios
-          ls
+          cd build/ios
           proj=$(ls -d *.xcodeproj | head -1)
           scheme="${proj%.xcodeproj}"
           xcodebuild -project "$proj" -scheme "$scheme" -configuration Release -sdk iphoneos -derivedDataPath out \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           app=$(find out/Build/Products -name "*.app" -maxdepth 2 | head -1)
           mkdir Payload && cp -R "$app" Payload/
-          zip -qry ../EuroposKeliai-iPhone.ipa Payload
+          zip -qry "$GITHUB_WORKSPACE/EuroposKeliai-iPhone.ipa" Payload
       - run: gh release upload "${{ inputs.tag }}" EuroposKeliai-iPhone.ipa --clobber -R "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ github.token }}
