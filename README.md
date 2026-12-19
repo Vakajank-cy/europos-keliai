@@ -15,6 +15,9 @@ Get the latest version from **[Releases](../../releases/latest)**:
 | Windows 10 / 11 | `EuroposKeliai-Windows.zip` → `EuroposKeliai.exe` |
 | Linux | `EuroposKeliai-Linux.zip` |
 | Mac | `EuroposKeliai-Mac.zip` |
+| Android | `EuroposKeliai-Android.apk` |
+| iPhone / iPad | `EuroposKeliai-iPhone.ipa` (install with AltStore or Sideloadly) |
+| Browser | play at **https://vakajank-cy.github.io/europos-keliai/** (or `EuroposKeliai-Web.zip`) |
 
 No installation: unzip and run. Windows may say "Windows protected your PC" — choose **More info → Run anyway** (the game is not code-signed). On Mac, right-click the app → **Open** the first time.
 
@@ -77,7 +80,7 @@ If the game is slow, press **F3** for lower graphics.
 2. Open `project.godot`.
 3. Press ▶ (F5) to play, or **Project → Export** to make an `.exe`.
 
-The GitHub workflow in `.github/workflows/release.yml` builds Windows, Linux and Mac versions.
+The GitHub workflow in `.github/workflows/release.yml` builds Windows, Linux, Mac, Android, iPhone and browser versions. On touch screens the game shows buttons for steering, gas, brake and the menus (`scripts/touch_controls.gd`).
 
 ## License
 

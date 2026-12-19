@@ -22,6 +22,16 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
           unzip -q tpl.tpz -d tpl && mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT}.stable/
           rm -rf tpl tpl.tpz godot.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Android settings for Godot
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.4.tres
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
       - name: Export
         run: |
           godot --headless --import || true
@@ -29,7 +39,13 @@ jobs:
           godot --headless --export-release Windows build/windows/EuroposKeliai.exe
           godot --headless --export-release Linux build/linux/EuroposKeliai.x86_64
           godot --headless --export-release macOS build/mac/EuroposKeliai.zip
+          mkdir -p build/web build/android build/ios
+          godot --headless --export-release Web build/web/index.html
+          godot --headless --export-debug Android build/android/EuroposKeliai.apk
+          godot --headless --export-release iOS build/ios/EuroposKeliai.ipa || true
+          ls -la build/web build/android build/ios
           test -s build/windows/EuroposKeliai.exe && test -s build/linux/EuroposKeliai.x86_64 && test -s build/mac/EuroposKeliai.zip
+          test -s build/web/index.html && test -s build/android/EuroposKeliai.apk
       - name: Check that the game starts
         run: timeout 120 build/linux/EuroposKeliai.x86_64 --headless --quit-after 300
       - name: Package
@@ -37,22 +53,62 @@ jobs:
           cd build/windows && zip -q ../../EuroposKeliai-Windows.zip EuroposKeliai.exe && cd ../..
           cd build/linux && zip -q ../../EuroposKeliai-Linux.zip EuroposKeliai.x86_64 && cd ../..
           cp build/mac/EuroposKeliai.zip EuroposKeliai-Mac.zip
+          cd build/web && zip -qr ../../EuroposKeliai-Web.zip . && cd ../..
+          cp build/android/EuroposKeliai.apk EuroposKeliai-Android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-project, path: build/ios }
+      - name: Play in the browser (GitHub Pages)
+        run: |
+          cd build/web
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "Web version ${{ inputs.tag }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           name: Europos Keliai ${{ inputs.tag }}
           make_latest: true
           body: |
-            **New in v9.1:** the game updates itself — it checks once a day, and *Esc → Check for updates* checks right away. On Windows it downloads the new version and restarts.
+            **New in v9.2:** the game now runs on Android, iPhone and in the browser too, with buttons on the screen for touch screens.
 
             | Computer | File |
             |---|---|
             | Windows 10 / 11 | `EuroposKeliai-Windows.zip` |
             | Linux | `EuroposKeliai-Linux.zip` |
             | Mac | `EuroposKeliai-Mac.zip` |
+            | Android | `EuroposKeliai-Android.apk` (allow "Install unknown apps") |
+            | iPhone / iPad | `EuroposKeliai-iPhone.ipa` (install with AltStore or Sideloadly) |
+            | Browser (no install) | play at https://vakajank-cy.github.io/europos-keliai/ or download `EuroposKeliai-Web.zip` |
+
+            On phones and tablets the game shows buttons on the screen: steering on the left, gas, brake and handbrake on the right.
 
             Unzip and run. Windows SmartScreen: **More info → Run anyway**. Mac: right-click → **Open** the first time.
           files: |
             EuroposKeliai-Windows.zip
             EuroposKeliai-Linux.zip
             EuroposKeliai-Mac.zip
+            EuroposKeliai-Web.zip
+            EuroposKeliai-Android.apk
+
+  ios:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ios-project, path: ios }
+      - name: Build the iPhone app (unsigned)
+        run: |
+          cd ios
+          ls
+          proj=$(ls -d *.xcodeproj | head -1)
+          scheme="${proj%.xcodeproj}"
+          xcodebuild -project "$proj" -scheme "$scheme" -configuration Release -sdk iphoneos -derivedDataPath out \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          app=$(find out/Build/Products -name "*.app" -maxdepth 2 | head -1)
+          mkdir Payload && cp -R "$app" Payload/
+          zip -qry ../EuroposKeliai-iPhone.ipa Payload
+      - run: gh release upload "${{ inputs.tag }}" EuroposKeliai-iPhone.ipa --clobber -R "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Europos Keliai"
 config/description="ETS2-style transport simulator on a real map of Europe"
-config/version="9.1"
+config/version="9.2"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
@@ -26,6 +26,8 @@ common/physics_ticks_per_second=60
 [rendering]
 
 renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 anti_aliasing/quality/screen_space_aa=1
@@ -38,3 +40,8 @@ textures/vram_compression/import_etc2_astc=true
 [autoload]
 
 Lang="*res://scripts/lang.gd"
+TouchControls="*res://scripts/touch_controls.gd"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true

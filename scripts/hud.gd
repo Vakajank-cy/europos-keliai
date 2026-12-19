@@ -188,6 +188,8 @@ func setup(m) -> void:
 	_anchor(_help, Control.PRESET_BOTTOM_LEFT, 16, -16, 16, -16)
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(_help)
+	if TouchControls.active:
+		_help.visible = false
 	_help.add_child(_label("VALDYMAS\nW / S – greitis / stabdys, atbulinė\nA / D – vairas    Tarpas – rankinis\nE – miesto / degalinės meniu\nC – kamera    L – žibintai    H – signalas    V – veidrodis\nZ / X – posūkių rodikliai    B – avarinė    U – radijas\nJ – įmonė, bankas, įgūdžiai    Esc – pauzė\nM – Europos žemėlapis    N – mini žemėlapio mastelis\nR – apversti sunkvežimį    T – pagalba kelyje\nK – kruizo kontrolė    PgUp / PgDn – kruizas ±5 km/h\nG – kelionių žurnalas    F12 – nuotrauka\nPelės dešinys mygtukas – sukti kamerą\nRatukas – priartinti    F1 – slėpti šį langą", 15))
 	# --- galinio vaizdo veidrodis
 	_mirror_box = PanelContainer.new()
