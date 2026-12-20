@@ -969,7 +969,7 @@ func _pause_radio() -> void:
 
 
 func _pause_lang() -> void:
-	Lang.set_lang("lt" if Lang.en() else "en")
+	Lang.set_lang(Lang.next_lang())
 	_update_hud()
 	_open_pause()
 

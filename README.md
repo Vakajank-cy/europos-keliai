@@ -2,7 +2,7 @@
 
 **An ETS2-style transport simulator on a real map of Europe.** Drive trucks, buses and a courier car between 81 cities, fly cargo planes, take ferries across the sea and grow your own transport company.
 
-Made with [Godot 4](https://godotengine.org). In English and Lithuanian.
+Made with [Godot 4](https://godotengine.org). In Lithuanian, English and Russian.
 
 ![Driving in Vilnius](docs/driving.png)
 
@@ -40,7 +40,7 @@ The game starts in the language of your computer. Change it any time in the paus
 
 ### New in v9
 
-- **English** language (switch in the pause menu)
+- **Lithuanian, English and Russian** (switch in the pause menu)
 - **Cruise control** — `K` to hold your speed, `PgUp` / `PgDn` to change it, the brake turns it off
 - **Photo mode** — `F12` saves a picture without the HUD to *Pictures / Europos Keliai*
 - **Logbook** — `G` shows your totals, records and latest trips

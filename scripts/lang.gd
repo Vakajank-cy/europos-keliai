@@ -1,34 +1,43 @@
 extends Node
-## Language: Lithuanian (the texts in the code) or English (data/en.json).
-## Switch with Lang.set_lang("en" / "lt"); the choice is kept in user://settings.cfg.
+## Language: Lithuanian (the texts in the code), English (data/en.json) or Russian (data/ru.json).
+## Switch with Lang.set_lang("en" / "lt" / "ru"); the choice is kept in user://settings.cfg.
 
 const SETTINGS := "user://settings.cfg"
 var lang := "lt"
 var _tr: Translation
 
 
-func _ready() -> void:
-	_tr = Translation.new()
-	_tr.locale = "en"
-	var f := FileAccess.open("res://data/en.json", FileAccess.READ)
+func _load_table(code: String) -> void:
+	var t := Translation.new()
+	t.locale = code
+	var f := FileAccess.open("res://data/%s.json" % code, FileAccess.READ)
 	if f:
 		var d = JSON.parse_string(f.get_as_text())
 		if typeof(d) == TYPE_DICTIONARY:
 			for k in d:
 				# the table keeps "\n" as written in the code
-				_tr.add_message(String(k).replace("\\n", "\n"), String(d[k]).replace("\\n", "\n"))
-	TranslationServer.add_translation(_tr)
+				t.add_message(String(k).replace("\\n", "\n"), String(d[k]).replace("\\n", "\n"))
+	TranslationServer.add_translation(t)
+	if code == "en":
+		_tr = t
+
+
+func _ready() -> void:
+	_load_table("en")
+	_load_table("ru")
 	var cf := ConfigFile.new()
 	var saved := ""
 	if cf.load(SETTINGS) == OK:
 		saved = str(cf.get_value("ui", "lang", ""))
 	if saved == "":
-		saved = "lt" if OS.get_locale_language() == "lt" else "en"
+		var sys := OS.get_locale_language()
+		saved = "lt" if sys == "lt" else ("ru" if sys in ["ru", "uk", "be"] else "en")
 	set_lang(saved, false)
 
 
 var world                    # world_data, for city names
 var _city_en := {}
+var _city_ru := {}
 
 
 ## City, airport and port names in the chosen language (the ids stay the same).
@@ -38,20 +47,32 @@ func apply_city_names(w = null) -> void:
 	if world == null:
 		return
 	if _city_en.is_empty():
-		var f := FileAccess.open("res://data/cities_en.json", FileAccess.READ)
-		if f:
-			var d = JSON.parse_string(f.get_as_text())
-			if typeof(d) == TYPE_DICTIONARY:
-				_city_en = d
+		_city_en = _read_json("res://data/cities_en.json")
+		_city_ru = _read_json("res://data/cities_ru.json")
 	for list in [world.cities, world.airports, world.ports]:
 		for c in list:
 			if not c.has("name_lt"):
 				c["name_lt"] = c["name"]
-			c["name"] = _city_en.get(c["id"], c["name_lt"]) if lang == "en" else c["name_lt"]
+			if lang == "en":
+				c["name"] = _city_en.get(c["id"], c["name_lt"])
+			elif lang == "ru":
+				c["name"] = _city_ru.get(c["id"], _city_en.get(c["id"], c["name_lt"]))
+			else:
+				c["name"] = c["name_lt"]
+
+
+func _read_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f:
+		var d = JSON.parse_string(f.get_as_text())
+		if typeof(d) == TYPE_DICTIONARY:
+			return d
+	return {}
 
 
 func set_lang(l: String, save := true) -> void:
-	lang = l
+	lang = l if l in ["lt", "en", "ru"] else "en"
+	l = lang
 	TranslationServer.set_locale(l)
 	apply_city_names()
 	if save:
@@ -65,9 +86,14 @@ func en() -> bool:
 	return lang == "en"
 
 
-## Thousands separator: 12 345 in Lithuanian, 12,345 in English.
+## Thousands separator: 12 345 in Lithuanian and Russian, 12,345 in English.
 func sep() -> String:
 	return "," if lang == "en" else " "
+
+
+## The next language in the pause menu: lietuvių → English → русский → lietuvių.
+func next_lang() -> String:
+	return {"lt": "en", "en": "ru", "ru": "lt"}.get(lang, "lt")
 
 
 ## Names that come from game data (cargo, paint, vehicles, achievements).
