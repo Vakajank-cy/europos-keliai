@@ -1,4 +1,4 @@
-EUROPOS KELIAI – Godot 4 versija
+ROADS OF EUROPE – Godot 4 versija
 ================================
 
 SVARBU: JEI NEVEIKIA KLAVIŠAI
@@ -48,7 +48,7 @@ NAUJA (v9.1)
 NAUJA (v9)
 - Anglų kalba (Esc → Kalba). Žaidimas pats pasirenka kompiuterio kalbą
 - Kruizo kontrolė: K – laikyti greitį, PgUp / PgDn – ±5 km/h, stabdys – išjungti
-- Nuotraukų režimas: F12 – nuotrauka be užrašų į Paveikslėliai / Europos Keliai
+- Nuotraukų režimas: F12 – nuotrauka be užrašų į Paveikslėliai / Roads of Europe
 - Kelionių žurnalas: G – iš viso, rekordai, paskutinės kelionės
 - ★ Dienos užsakymas: vienas gerai apmokamas krovinys kasdien (+60 %)
 - Pataisyta: v8 nepasileisdavo naujame Godot 4.4

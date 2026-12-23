@@ -36,24 +36,26 @@ jobs:
         run: |
           godot --headless --import || true
           mkdir -p build/windows build/linux build/mac
-          godot --headless --export-release Windows build/windows/EuroposKeliai.exe
-          godot --headless --export-release Linux build/linux/EuroposKeliai.x86_64
-          godot --headless --export-release macOS build/mac/EuroposKeliai.zip
+          godot --headless --export-release Windows build/windows/RoadsOfEurope.exe
+          godot --headless --export-release Linux build/linux/RoadsOfEurope.x86_64
+          godot --headless --export-release macOS build/mac/RoadsOfEurope.zip
           mkdir -p build/web build/android build/ios
           godot --headless --export-release Web build/web/index.html
-          godot --headless --export-debug Android build/android/EuroposKeliai.apk
+          godot --headless --export-debug Android build/android/RoadsOfEurope.apk
           ls -la build/web build/android build/ios
-          test -s build/windows/EuroposKeliai.exe && test -s build/linux/EuroposKeliai.x86_64 && test -s build/mac/EuroposKeliai.zip
-          test -s build/web/index.html && test -s build/android/EuroposKeliai.apk
+          test -s build/windows/RoadsOfEurope.exe && test -s build/linux/RoadsOfEurope.x86_64 && test -s build/mac/RoadsOfEurope.zip
+          test -s build/web/index.html && test -s build/android/RoadsOfEurope.apk
       - name: Check that the game starts
-        run: timeout 120 build/linux/EuroposKeliai.x86_64 --headless --quit-after 300
+        run: timeout 120 build/linux/RoadsOfEurope.x86_64 --headless --quit-after 300
       - name: Package
         run: |
-          cd build/windows && zip -q ../../EuroposKeliai-Windows.zip EuroposKeliai.exe && cd ../..
-          cd build/linux && zip -q ../../EuroposKeliai-Linux.zip EuroposKeliai.x86_64 && cd ../..
-          cp build/mac/EuroposKeliai.zip EuroposKeliai-Mac.zip
-          cd build/web && zip -qr ../../EuroposKeliai-Web.zip . && cd ../..
-          cp build/android/EuroposKeliai.apk EuroposKeliai-Android.apk
+          cd build/windows && zip -q ../../RoadsOfEurope-Windows.zip RoadsOfEurope.exe && cd ../..
+          cd build/linux && zip -q ../../RoadsOfEurope-Linux.zip RoadsOfEurope.x86_64 && cd ../..
+          # installed copies of the game look for the old names when they update themselves
+          cp build/windows/RoadsOfEurope.exe EuroposKeliai.exe && zip -q EuroposKeliai-Windows.zip EuroposKeliai.exe
+          cp build/mac/RoadsOfEurope.zip RoadsOfEurope-Mac.zip
+          cd build/web && zip -qr ../../RoadsOfEurope-Web.zip . && cd ../..
+          cp build/android/RoadsOfEurope.apk RoadsOfEurope-Android.apk
       - name: Play in the browser (GitHub Pages)
         run: |
           cd build/web
@@ -65,29 +67,30 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          name: Europos Keliai ${{ inputs.tag }}
+          name: Roads of Europe ${{ inputs.tag }}
           make_latest: true
           body: |
             **New in v9.2:** the game now runs on Android, iPhone and in the browser too, with buttons on the screen for touch screens.
 
             | Computer | File |
             |---|---|
-            | Windows 10 / 11 | `EuroposKeliai-Windows.zip` |
-            | Linux | `EuroposKeliai-Linux.zip` |
-            | Mac | `EuroposKeliai-Mac.zip` |
-            | Android | `EuroposKeliai-Android.apk` (allow "Install unknown apps") |
-            | iPhone / iPad | `EuroposKeliai-iPhone.ipa` (install with AltStore or Sideloadly) |
-            | Browser (no install) | play at https://vakajank-cy.github.io/europos-keliai/ or download `EuroposKeliai-Web.zip` |
+            | Windows 10 / 11 | `RoadsOfEurope-Windows.zip` |
+            | Linux | `RoadsOfEurope-Linux.zip` |
+            | Mac | `RoadsOfEurope-Mac.zip` |
+            | Android | `RoadsOfEurope-Android.apk` (allow "Install unknown apps") |
+            | iPhone / iPad | `RoadsOfEurope-iPhone.ipa` (install with AltStore or Sideloadly) |
+            | Browser (no install) | play at https://vakajank-cy.github.io/europos-keliai/ or download `RoadsOfEurope-Web.zip` |
 
             On phones and tablets the game shows buttons on the screen: steering on the left, gas, brake and handbrake on the right.
 
             Unzip and run. Windows SmartScreen: **More info → Run anyway**. Mac: right-click → **Open** the first time.
           files: |
+            RoadsOfEurope-Windows.zip
             EuroposKeliai-Windows.zip
-            EuroposKeliai-Linux.zip
-            EuroposKeliai-Mac.zip
-            EuroposKeliai-Web.zip
-            EuroposKeliai-Android.apk
+            RoadsOfEurope-Linux.zip
+            RoadsOfEurope-Mac.zip
+            RoadsOfEurope-Web.zip
+            RoadsOfEurope-Android.apk
 
   ios:
     # The iPhone project has to be exported by Godot on a Mac, then Xcode builds it (unsigned)
@@ -108,7 +111,7 @@ jobs:
         run: |
           "$G" --headless --import || true
           mkdir -p build/ios
-          "$G" --headless --export-release iOS build/ios/EuroposKeliai.ipa || true
+          "$G" --headless --export-release iOS build/ios/RoadsOfEurope.ipa || true
           ls -la build/ios
       - name: Build the iPhone app (unsigned)
         run: |
@@ -119,7 +122,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           app=$(find out/Build/Products -name "*.app" -maxdepth 2 | head -1)
           mkdir Payload && cp -R "$app" Payload/
-          zip -qry "$GITHUB_WORKSPACE/EuroposKeliai-iPhone.ipa" Payload
-      - run: gh release upload "${{ inputs.tag }}" EuroposKeliai-iPhone.ipa --clobber -R "${{ github.repository }}"
+          zip -qry "$GITHUB_WORKSPACE/RoadsOfEurope-iPhone.ipa" Payload
+      - run: gh release upload "${{ inputs.tag }}" RoadsOfEurope-iPhone.ipa --clobber -R "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 extends Node
 ## Atnaujinimai iš GitHub Releases: patikrina kartą per dieną ir per pauzės meniu.
-## Windows: atsisiunčia naują zip, išpakuoja EuroposKeliai.exe, pakeičia save ir pasileidžia iš naujo.
+## Windows: atsisiunčia naują zip, išpakuoja RoadsOfEurope.exe, pakeičia save ir pasileidžia iš naujo.
 ## Kitur atidaro atsisiuntimo puslapį. Siunčiama tik užklausa viešai versijų informacijai.
 
 const REPO := "Vakajank-cy/europos-keliai"
@@ -58,7 +58,7 @@ func check() -> void:
 	if api == "":
 		api = "https://api.github.com/repos/%s/releases/latest" % REPO
 	var err := http.request(api,
-		PackedStringArray(["Accept: application/vnd.github+json", "User-Agent: EuroposKeliai-updater"]))
+		PackedStringArray(["Accept: application/vnd.github+json", "User-Agent: RoadsOfEurope-updater"]))
 	if err != OK:
 		_done(http, {"error": "request %d" % err})
 		return
@@ -74,7 +74,7 @@ func check() -> void:
 	var asset := ""
 	if OS.get_name() == "Windows" or OS.get_environment("EK_UPDATE_ANY_OS") == "1":
 		for a in j.get("assets", []):
-			if str(a.get("name", "")) == "EuroposKeliai-Windows.zip":
+			if str(a.get("name", "")) == "RoadsOfEurope-Windows.zip":
 				asset = str(a.get("browser_download_url", ""))
 	var cf := ConfigFile.new()
 	cf.load(STATE)
@@ -103,7 +103,7 @@ func install() -> void:
 	http.timeout = 600.0
 	add_child(http)
 	progress.emit(tr("Atsisiunčiamas atnaujinimas…"))
-	http.request(info["asset"], PackedStringArray(["User-Agent: EuroposKeliai-updater"]))
+	http.request(info["asset"], PackedStringArray(["User-Agent: RoadsOfEurope-updater"]))
 	var res: Array = await http.request_completed
 	http.queue_free()
 	busy = false
@@ -111,10 +111,10 @@ func install() -> void:
 		progress.emit(tr("Nepavyko atsisiųsti atnaujinimo"))
 		return
 	var zr := ZIPReader.new()
-	if zr.open(zip_path) != OK or not zr.get_files().has("EuroposKeliai.exe"):
+	if zr.open(zip_path) != OK or not zr.get_files().has("RoadsOfEurope.exe"):
 		progress.emit(tr("Nepavyko atsisiųsti atnaujinimo"))
 		return
-	var data := zr.read_file("EuroposKeliai.exe")
+	var data := zr.read_file("RoadsOfEurope.exe")
 	zr.close()
 	DirAccess.remove_absolute(zip_path)
 	var exe := OS.get_executable_path()

@@ -243,7 +243,7 @@ func setup(m) -> void:
 	_loading.color = Color(0.04, 0.05, 0.07)
 	_loading.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(_loading)
-	_loading_lbl = _label(tr("EUROPOS KELIAI\n\nKraunamas Europos žemėlapis..."), 30, Color(1.0, 0.80, 0.30))
+	_loading_lbl = _label(tr("ROADS OF EUROPE\n\nKraunamas Europos žemėlapis..."), 30, Color(1.0, 0.80, 0.30))
 	_loading_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_loading_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loading_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -252,7 +252,7 @@ func setup(m) -> void:
 
 func show_loading(text: String) -> void:
 	_loading.visible = true
-	_loading_lbl.text = "EUROPOS KELIAI\n\n" + text
+	_loading_lbl.text = "ROADS OF EUROPE\n\n" + text
 
 
 func hide_loading() -> void:

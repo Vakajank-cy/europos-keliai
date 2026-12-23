@@ -1,5 +1,5 @@
 extends Node3D
-## Europos Keliai – pagrindinis žaidimo valdiklis.
+## Roads of Europe – pagrindinis žaidimo valdiklis.
 
 const WD = preload("res://scripts/world_data.gd")
 const CB = preload("res://scripts/chunk_builder.gd")
@@ -1845,7 +1845,7 @@ func _cruise_step(d: float) -> void:
 	_update_hud()
 
 
-## F12: nuotrauka be HUD, išsaugoma į Paveikslėliai/Europos Keliai
+## F12: nuotrauka be HUD, išsaugoma į Paveikslėliai/Roads of Europe
 func _photo() -> void:
 	hud.visible = false
 	await RenderingServer.frame_post_draw
@@ -1857,9 +1857,9 @@ func _photo() -> void:
 	var dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 	if dir == "":
 		dir = OS.get_user_data_dir()
-	dir = dir.path_join("Europos Keliai")
+	dir = dir.path_join("Roads of Europe")
 	DirAccess.make_dir_recursive_absolute(dir)
-	var path := dir.path_join("Europos Keliai %s.png" % Time.get_datetime_string_from_system().replace(":", "-").replace("T", " "))
+	var path := dir.path_join("Roads of Europe %s.png" % Time.get_datetime_string_from_system().replace(":", "-").replace("T", " "))
 	if img.save_png(path) == OK:
 		hud.toast(tr("Nuotrauka išsaugota: %s") % path)
 	else:
@@ -1955,7 +1955,7 @@ func _on_update_checked(i: Dictionary) -> void:
 		_update_manual = false
 		return
 	if i.get("newer", false):
-		hud.toast(tr("Yra nauja Europos Keliai versija %s! Esc → Atnaujinti") % i["latest"])
+		hud.toast(tr("Yra nauja Roads of Europe versija %s! Esc → Atnaujinti") % i["latest"])
 		if _update_manual:
 			_open_update()
 	elif _update_manual:

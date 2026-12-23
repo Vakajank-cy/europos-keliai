@@ -94,7 +94,7 @@ func _ready() -> void:
 		_cyl(0.55, 0.55, 0.45, Vector3(g[0], 0.55, g[1]), Vector3(0, 0, R), dark)
 	for sx in [-1.0, 1.0]:
 		var lb := Label3D.new()
-		lb.text = "EUROPOS KELIAI AIR"
+		lb.text = "ROADS OF EUROPE AIR"
 		lb.font_size = 96
 		lb.pixel_size = 0.02
 		lb.modulate = Color(0.08, 0.25, 0.6)

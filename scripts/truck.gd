@@ -226,7 +226,7 @@ func _build_bus() -> void:
 	_windshield(Vector2(2.35, 1.55), Vector3(0, 2.2, 6.02), -0.04, Vector2(0.9, 0.04), Vector2(2.0, 0.04), 1.05, dark)
 	_box(Vector3(2.2, 0.32, 0.06), Vector3(0, 3.18, 6.02), dark)
 	var dest := Label3D.new()
-	dest.text = "EUROPOS KELIAI"
+	dest.text = "ROADS OF EUROPE"
 	dest.font_size = 64
 	dest.pixel_size = 0.006
 	dest.modulate = Color(1.0, 0.65, 0.1)

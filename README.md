@@ -1,4 +1,4 @@
-# Europos Keliai
+# Roads of Europe
 
 **An ETS2-style transport simulator on a real map of Europe.** Drive trucks, buses and a courier car between 81 cities, fly cargo planes, take ferries across the sea and grow your own transport company.
 
@@ -12,12 +12,12 @@ Get the latest version from **[Releases](../../releases/latest)**:
 
 | Computer | File |
 |---|---|
-| Windows 10 / 11 | `EuroposKeliai-Windows.zip` → `EuroposKeliai.exe` |
-| Linux | `EuroposKeliai-Linux.zip` |
-| Mac | `EuroposKeliai-Mac.zip` |
-| Android | `EuroposKeliai-Android.apk` |
-| iPhone / iPad | `EuroposKeliai-iPhone.ipa` (install with AltStore or Sideloadly) |
-| Browser | play at **https://vakajank-cy.github.io/europos-keliai/** (or `EuroposKeliai-Web.zip`) |
+| Windows 10 / 11 | `RoadsOfEurope-Windows.zip` → `RoadsOfEurope.exe` |
+| Linux | `RoadsOfEurope-Linux.zip` |
+| Mac | `RoadsOfEurope-Mac.zip` |
+| Android | `RoadsOfEurope-Android.apk` |
+| iPhone / iPad | `RoadsOfEurope-iPhone.ipa` (install with AltStore or Sideloadly) |
+| Browser | play at **https://vakajank-cy.github.io/europos-keliai/** (or `RoadsOfEurope-Web.zip`) |
 
 No installation: unzip and run. Windows may say "Windows protected your PC" — choose **More info → Run anyway** (the game is not code-signed). On Mac, right-click the app → **Open** the first time.
 
@@ -42,7 +42,7 @@ The game starts in the language of your computer. Change it any time in the paus
 
 - **Lithuanian, English and Russian** (switch in the pause menu)
 - **Cruise control** — `K` to hold your speed, `PgUp` / `PgDn` to change it, the brake turns it off
-- **Photo mode** — `F12` saves a picture without the HUD to *Pictures / Europos Keliai*
+- **Photo mode** — `F12` saves a picture without the HUD to *Pictures / Roads of Europe*
 - **Logbook** — `G` shows your totals, records and latest trips
 - **Job of the day ★** — one well-paid cargo job every day (+60 %)
 - Fix: v8 would not start in Godot 4.4

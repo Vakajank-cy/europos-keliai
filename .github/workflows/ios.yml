@@ -28,7 +28,7 @@ jobs:
         run: |
           "$G" --headless --import || true
           mkdir -p build/ios
-          "$G" --headless --export-release iOS build/ios/EuroposKeliai.ipa || true
+          "$G" --headless --export-release iOS build/ios/RoadsOfEurope.ipa || true
           ls -la build/ios
       - name: Build the iPhone app (unsigned)
         run: |
@@ -39,7 +39,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           app=$(find out/Build/Products -name "*.app" -maxdepth 2 | head -1)
           mkdir Payload && cp -R "$app" Payload/
-          zip -qry "$GITHUB_WORKSPACE/EuroposKeliai-iPhone.ipa" Payload
-      - run: gh release upload "${{ inputs.tag }}" EuroposKeliai-iPhone.ipa --clobber -R "${{ github.repository }}"
+          zip -qry "$GITHUB_WORKSPACE/RoadsOfEurope-iPhone.ipa" Payload
+      - run: gh release upload "${{ inputs.tag }}" RoadsOfEurope-iPhone.ipa --clobber -R "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ github.token }}

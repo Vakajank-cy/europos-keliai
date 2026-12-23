@@ -22,7 +22,21 @@ func _load_table(code: String) -> void:
 		_tr = t
 
 
+## The game was called "Europos Keliai" before 9.4: bring the saves and settings over once.
+func _bring_old_data() -> void:
+	if FileAccess.file_exists("user://europos_keliai.cfg"):
+		return
+	var here := OS.get_user_data_dir()
+	var old := here.get_base_dir().path_join("Europos Keliai")
+	if old == here or not DirAccess.dir_exists_absolute(old):
+		return
+	for n in DirAccess.get_files_at(old):
+		if n.ends_with(".cfg") and not FileAccess.file_exists("user://" + n):
+			DirAccess.copy_absolute(old.path_join(n), here.path_join(n))
+
+
 func _ready() -> void:
+	_bring_old_data()
 	_load_table("en")
 	_load_table("ru")
 	var cf := ConfigFile.new()
